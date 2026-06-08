@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Training Diary</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="loginScreen" class="loginScreen">
+      <div class="loginCard card">
+        <div class="loginTitle">Дневник тренировок</div>
+        <div class="loginSubtitle" id="loginSubtitle">Войдите в аккаунт или создайте новый — данные хранятся в SQL Server</div>
+
+        <div class="loginModes">
+          <button id="modeLoginBtn" type="button" class="secondary active">Вход</button>
+          <button id="modeRegisterBtn" type="button" class="secondary">Регистрация</button>
+        </div>
+
+        <form id="loginForm">
+          <div class="fieldBlock">
+            <label for="loginName">Логин</label>
+            <input id="loginName" type="text" autocomplete="username" placeholder="Уникальное имя для входа" required />
+          </div>
+
+          <div id="registerFields" class="registerFields is-hidden">
+            <div class="fieldBlock">
+              <label for="regNickname">Ник (отображается в рейтинге)</label>
+              <input id="regNickname" type="text" autocomplete="nickname" placeholder="Например, IronMur" />
+            </div>
+            <div class="fieldBlock">
+              <label for="regEmail">E-mail</label>
+              <input id="regEmail" type="email" autocomplete="email" placeholder="name@mail.ru" />
+            </div>
+            <div class="fieldBlock">
+              <label for="regPhone">Телефон</label>
+              <input id="regPhone" type="tel" autocomplete="tel" value="+7" placeholder="+7 900 123-45-67" />
+            </div>
+            <div class="fieldBlock">
+              <label for="regBirthDate">День рождения</label>
+              <input id="regBirthDate" type="date" />
+            </div>
+          </div>
+
+          <div class="fieldBlock">
+            <label for="loginPassword">Пароль</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Минимум 4 символа" required />
+          </div>
+          <div id="registerConfirmBlock" class="fieldBlock is-hidden">
+            <label for="loginPasswordConfirm">Повторите пароль</label>
+            <input id="loginPasswordConfirm" type="password" autocomplete="new-password" placeholder="Ещё раз" />
+          </div>
+
+          <button id="loginSubmitBtn" type="submit" style="width: 100%;">Войти</button>
+          <div id="loginError" class="loginError"></div>
+        </form>
+      </div>
+    </div>
+
+    <div id="appShell" class="is-hidden">
+      <div id="app">
+        <div class="container">
+          <div class="header">
+            <div>
+              <div class="title">Дневник тренировок</div>
+              <div class="subtitle">Пошаговые записи · карта мышц · уровни и рейтинг</div>
+            </div>
+            <div class="headerActions">
+              <div class="levelBadge" id="headerLevelBadge" title="Ваш уровень">
+                <span class="levelBadgeLabel">Ур.</span>
+                <span id="headerLevel">1</span>
+              </div>
+              <button id="headerProfileBtn" class="userChip" type="button" title="Открыть профиль">
+                <span class="userChipAvatar" id="headerAvatar">🏋️</span>
+                <span id="userBadge">—</span>
+              </button>
+            </div>
+          </div>
+
+          <nav class="tabs" id="mainTabs">
+            <button type="button" class="tab active" data-tab="diary">Дневник</button>
+            <button type="button" class="tab" data-tab="progress">Прогресс</button>
+            <button type="button" class="tab" data-tab="rating">Рейтинг</button>
+            <button type="button" class="tab" data-tab="achievements">Достижения</button>
+            <button type="button" class="tab" data-tab="wellness">Здоровье</button>
+            <button type="button" class="tab" data-tab="profile">Профиль</button>
+          </nav>
+
+          <div id="panelDiary" class="tabPanel">
+            <div class="beginnerBanner card">
+              <strong>Как начать:</strong> выберите шаблон → добавьте упражнения → нажмите «Сохранить тренировку». Красные зоны на карте — мышцы, которые вы нагрузили сегодня.
+            </div>
+            <div class="diaryLayout">
+              <section class="card diaryFormCard">
+                <h2 id="saveLabel">Шаг 1. Новая тренировка</h2>
+
+                <div class="templates">
+                  <div class="hint templatesLabel">Быстрый шаблон (необязательно)</div>
+                  <div id="templateChips" class="templateChips"></div>
+                </div>
+
+                <div class="row fieldRow">
+                  <div>
+                    <label for="date">Дата</label>
+                    <input id="date" type="date" />
+                  </div>
+                  <div>
+                    <label for="title">Название тренировки</label>
+                    <input id="title" type="text" placeholder="Напр. День ног" />
+                  </div>
+                </div>
+
+                <div class="fieldBlock">
+                  <label for="notes">Заметки</label>
+                  <textarea id="notes" placeholder="Самочувствие, веса, что улучшить..."></textarea>
+                </div>
+
+                <div class="card exerciseBlock">
+                  <h2>Шаг 2. Упражнения</h2>
+                  <div class="exerciseRow">
+                    <div class="exerciseNameCol">
+                      <label for="exName">Название</label>
+                      <input id="exName" type="text" placeholder="Приседания" />
+                    </div>
+                    <div class="exerciseZoneCol">
+                      <label for="exZone">Зона мышц</label>
+                      <select id="exZone">
+                        <option value="">— авто —</option>
+                      </select>
+                    </div>
+                    <div class="exerciseNumCol">
+                      <label for="exSets">Подходы</label>
+                      <input id="exSets" class="inputNum" type="number" min="0" step="1" value="3" inputmode="numeric" />
+                    </div>
+                    <div class="exerciseNumCol">
+                      <label for="exReps">Повторы</label>
+                      <input id="exReps" class="inputNum" type="number" min="0" step="1" value="10" inputmode="numeric" />
+                    </div>
+                    <div class="exerciseNumCol">
+                      <label for="exWeight">Вес (кг)</label>
+                      <input id="exWeight" class="inputNum" type="number" min="0" step="0.5" value="0" inputmode="decimal" />
+                    </div>
+                  </div>
+                  <div class="exerciseActions">
+                    <button id="addExerciseBtn" class="secondary" type="button">+ Добавить упражнение</button>
+                  </div>
+                  <div id="exerciseDraft"></div>
+                </div>
+
+                <div class="formActions">
+                  <button id="addWorkoutBtn" type="button">Сохранить тренировку</button>
+                  <button id="cancelEditBtn" class="secondary" type="button" style="display:none;">Отмена</button>
+                </div>
+              </section>
+
+              <section class="diaryMainCol">
+                <div class="card dashboardCard">
+                  <div class="dashboardRow">
+                    <div class="dashboardBody">
+                      <h2>Карта нагрузки</h2>
+                      <p class="hint mapHint">Красный — уже сегодня · оранжевый — из текущей формы</p>
+                      <div id="bodyMap" class="bodyMapHost"></div>
+                    </div>
+                    <div class="dashboardKpis">
+                      <h2>Сводка</h2>
+                      <p class="hint dashboardKpisSub">Итоги в дневнике</p>
+                      <div class="statTiles">
+                        <div class="statTile statTile--today">
+                          <span class="statTileIcon" aria-hidden="true">📅</span>
+                          <div class="statTileBody">
+                            <span class="statTileLabel">Сегодня</span>
+                            <span class="statTileValue" id="kpiTodayCount">0</span>
+                            <span class="statTileHint" id="kpiTodayVolume">0 кг·повт.</span>
+                          </div>
+                        </div>
+                        <div class="statTile statTile--workouts">
+                          <span class="statTileIcon" aria-hidden="true">🏋️</span>
+                          <div class="statTileBody">
+                            <span class="statTileLabel">Тренировок</span>
+                            <span class="statTileValue" id="kpiTotalWorkouts">0</span>
+                            <span class="statTileHint">всего</span>
+                          </div>
+                        </div>
+                        <div class="statTile statTile--volume">
+                          <span class="statTileIcon" aria-hidden="true">📈</span>
+                          <div class="statTileBody">
+                            <span class="statTileLabel">Объём</span>
+                            <span class="statTileValue" id="kpiTotalVolume">0</span>
+                            <span class="statTileHint">суммарно</span>
+                          </div>
+                        </div>
+                        <div class="statTile statTile--best">
+                          <span class="statTileIcon" aria-hidden="true">🏆</span>
+                          <div class="statTileBody">
+                            <span class="statTileLabel">Лучший день</span>
+                            <span class="statTileValue statTileValue--sm" id="kpiBestDayDate">—</span>
+                            <span class="statTileHint" id="kpiBestDayVolume">—</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <h2>История записей</h2>
+                  <div id="list" class="list list--diary"></div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div id="panelProgress" class="tabPanel is-hidden">
+            <div class="progressLayout">
+              <div class="card">
+                <h2>Ваш уровень</h2>
+                <div class="levelHero">
+                  <div class="levelHeroNum" id="progressLevel">1</div>
+                  <div>
+                    <div class="levelTitleBadge" id="progressLevelTitle">Новичок</div>
+                    <div class="hint">Опыт (XP)</div>
+                    <div class="levelHeroXp" id="progressXp">0 / 100</div>
+                    <div class="progressBarWrap levelBarWrap">
+                      <div class="progressBar levelBar" id="levelProgressBar" style="width:0%"></div>
+                    </div>
+                    <div class="hint" id="levelProgressLabel">До следующего уровня</div>
+                  </div>
+                </div>
+                <div class="profileStatsRow">
+                  <div class="miniKpi">
+                    <div class="kLabel">Серия дней</div>
+                    <div class="kValue" id="progressStreak">0</div>
+                  </div>
+                  <div class="miniKpi">
+                    <div class="kLabel">На этой неделе</div>
+                    <div class="kValue" id="progressWeekCount">0</div>
+                  </div>
+                  <div class="miniKpi">
+                    <div class="kLabel">Открыто наград</div>
+                    <div class="kValue" id="progressAchCount">0</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card progressCard">
+                <h2>Тренировок в неделю</h2>
+                <p class="hint">Сколько записей вы сделали за каждую календарную неделю (с понедельника).</p>
+                <div class="chartWrap">
+                  <canvas id="chart"></canvas>
+                </div>
+              </div>
+
+              <div class="progressFeatureRow">
+                <div class="card balanceCoachCard">
+                  <div class="balanceCoachHead">
+                    <span class="balanceCoachIcon" aria-hidden="true">🧭</span>
+                    <div>
+                      <h2>Балансор тела</h2>
+                      <p class="hint">Индекс симметрии нагрузки за 14 дней — «гениальный» совет, куда добавить объём.</p>
+                    </div>
+                  </div>
+                  <div id="bodyBalanceCoach" class="bodyBalanceCoach"></div>
+                </div>
+                <div class="card personalRecordsCard">
+                  <h2>Личные рекорды</h2>
+                  <p class="hint">Максимальный вес по каждому упражнению за всё время.</p>
+                  <div id="personalRecordsList" class="personalRecordsList"></div>
+                </div>
+              </div>
+
+              <div class="progressChartsRow">
+                <div class="card progressCard progressCard--half">
+                  <h2>Нагрузка по зонам</h2>
+                  <p class="hint">По выбранной зоне у упражнения или по названию.</p>
+                  <div class="chartWrap chartWrap--pie">
+                    <canvas id="zoneChart"></canvas>
+                  </div>
+                  <div id="zoneChartEmpty" class="hint is-hidden">Добавьте упражнения с зонами — диаграмма появится здесь.</div>
+                </div>
+                <div class="card progressCard progressCard--half">
+                  <h2>Сравнение недель</h2>
+                  <div id="weekCompare" class="weekCompare"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panelRating" class="tabPanel is-hidden">
+            <div class="card">
+              <h2>Рейтинг спортсменов</h2>
+              <p class="hint">Сортировка по опыту (XP) и уровню. Ваш аккаунт подсвечен.</p>
+              <div id="leaderboardTable" class="leaderboardWrap"></div>
+            </div>
+          </div>
+
+          <div id="panelAchievements" class="tabPanel is-hidden">
+            <div class="card">
+              <h2>Достижения</h2>
+              <div class="hint achievementsHint">За каждую награду начисляется опыт (XP). Пример: «Мастер ног» — 10 тренировок на ноги → +200 XP.</div>
+              <div id="achievementsGrid" class="achievementsGrid"></div>
+            </div>
+          </div>
+
+          <div id="panelWellness" class="tabPanel is-hidden">
+            <div class="wellnessLayout">
+              <div class="card wellnessIntro">
+                <h2>Питание и восстановление</h2>
+                <p class="hint">Связывайте рацион, сон и самочувствие с тренировками — так проще заметить перетрен или недовосстановление.</p>
+                <div class="wellnessDateRow">
+                  <label for="wellnessDate">День записи</label>
+                  <input id="wellnessDate" type="date" />
+                </div>
+                <div id="wellnessInsight" class="wellnessInsight"></div>
+              </div>
+
+              <div class="wellnessGrid">
+                <div class="card wellnessSection wellnessSection--nutrition">
+                  <h2>🍽 Дневник питания</h2>
+                  <p class="hint">Добавляйте еду по мере приёма — цели из профиля (рост, вес, активность).</p>
+                  <div id="macroTargetsPanel" class="macroTargetsPanel"></div>
+                  <div id="macroAlertBanner" class="macroAlertBanner is-hidden"></div>
+
+                  <div class="foodAddBlock">
+                    <div class="fieldBlock">
+                      <label for="foodTitle">Что съели</label>
+                      <input id="foodTitle" type="text" placeholder="Овсянка, курица, протеин..." />
+                    </div>
+                    <div class="wellnessFieldsGrid">
+                      <div class="fieldBlock">
+                        <label for="foodCalories">ккал</label>
+                        <input id="foodCalories" type="number" min="0" step="10" value="0" />
+                      </div>
+                      <div class="fieldBlock">
+                        <label for="foodProtein">Б (г)</label>
+                        <input id="foodProtein" type="number" min="0" step="1" value="0" />
+                      </div>
+                      <div class="fieldBlock">
+                        <label for="foodFat">Ж (г)</label>
+                        <input id="foodFat" type="number" min="0" step="1" value="0" />
+                      </div>
+                      <div class="fieldBlock">
+                        <label for="foodCarbs">У (г)</label>
+                        <input id="foodCarbs" type="number" min="0" step="1" value="0" />
+                      </div>
+                    </div>
+                    <button id="addFoodBtn" type="button">+ Добавить приём пищи</button>
+                    <div id="foodAddHint" class="hint"></div>
+                  </div>
+
+                  <div id="foodEntriesList" class="foodEntriesList"></div>
+
+                  <div class="nutritionMetaBlock">
+                    <div class="fieldBlock">
+                      <label for="nutWater">Вода за день (мл)</label>
+                      <input id="nutWater" type="number" min="0" step="100" value="0" />
+                    </div>
+                    <div class="fieldBlock">
+                      <label for="nutSupplements">Добавки</label>
+                      <input id="nutSupplements" type="text" placeholder="Протеин, креатин..." />
+                    </div>
+                    <button id="saveNutritionBtn" type="button" class="secondary">Сохранить воду и добавки</button>
+                    <div id="nutSaveHint" class="hint"></div>
+                  </div>
+                </div>
+
+                <div class="card wellnessSection">
+                  <h2>😴 Сон и восстановление</h2>
+                  <p class="hint">Качество сна, энергия, HRV (если есть)</p>
+                  <div class="fieldBlock">
+                    <label for="recSleepHours">Сон (часов)</label>
+                    <input id="recSleepHours" type="number" min="0" max="24" step="0.5" value="7" />
+                  </div>
+                  <div class="fieldBlock">
+                    <label for="recSleepQuality">Качество сна</label>
+                    <input id="recSleepQuality" type="range" min="1" max="5" step="1" value="3" />
+                    <div class="hint" id="recSleepQualityLabel">3/5 · средне</div>
+                  </div>
+                  <div class="fieldBlock">
+                    <label for="recEnergy">Уровень энергии</label>
+                    <input id="recEnergy" type="range" min="1" max="5" step="1" value="3" />
+                    <div class="hint" id="recEnergyLabel">3/5 · средне</div>
+                  </div>
+                  <div class="fieldBlock">
+                    <label for="recHrv">HRV (уд/мин, необяз.)</label>
+                    <input id="recHrv" type="number" min="0" step="1" placeholder="Напр. 65" />
+                  </div>
+                  <div class="fieldBlock">
+                    <label for="recNotes">Заметки</label>
+                    <textarea id="recNotes" rows="2" placeholder="Усталость, стресс, настроение..."></textarea>
+                  </div>
+                  <button id="saveRecoveryBtn" type="button">Сохранить восстановление</button>
+                  <div id="recSaveHint" class="hint"></div>
+                </div>
+
+                <div class="card wellnessSection wellnessSection--pain">
+                  <h2>🩹 Боль и дискомфорт</h2>
+                  <p class="hint">Ранние признаки перетренированности или травмы</p>
+                  <div class="fieldBlock">
+                    <label for="painZone">Зона</label>
+                    <select id="painZone"></select>
+                  </div>
+                  <div class="fieldBlock">
+                    <label for="painLevel">Интенсивность</label>
+                    <input id="painLevel" type="range" min="1" max="10" step="1" value="3" />
+                    <div class="hint" id="painLevelLabel">3/10</div>
+                  </div>
+                  <div class="fieldBlock">
+                    <label for="painDesc">Описание</label>
+                    <input id="painDesc" type="text" placeholder="Напр. ноющая боль в колене при приседе" />
+                  </div>
+                  <button id="addPainBtn" type="button" class="secondary">+ Добавить запись</button>
+                  <div id="painHint" class="hint"></div>
+                  <div id="painList" class="painList"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h2>Недавние дни</h2>
+                <div id="wellnessHistory" class="wellnessHistory"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panelProfile" class="tabPanel is-hidden">
+            <div class="profileLayout">
+              <div class="card profileHero">
+                <div class="profileHeroTop">
+                  <div class="profileAvatarLarge" id="profileAvatarLarge">🏋️</div>
+                  <div>
+                    <div class="profileName" id="profileLogin">—</div>
+                    <div class="profileRank" id="profileLevelTitle">Новичок</div>
+                    <div class="hint" id="profileMemberSince">В дневнике с —</div>
+                    <div class="hint" id="profileContacts">—</div>
+                  </div>
+                </div>
+                <div class="profileStatsRow">
+                  <div class="miniKpi">
+                    <div class="kLabel">Уровень</div>
+                    <div class="kValue" id="profileLevel">1</div>
+                  </div>
+                  <div class="miniKpi">
+                    <div class="kLabel">Серия</div>
+                    <div class="kValue" id="profileStreak">0</div>
+                  </div>
+                  <div class="miniKpi">
+                    <div class="kLabel">На этой неделе</div>
+                    <div class="kValue" id="profileWeekCount">0</div>
+                  </div>
+                  <div class="miniKpi">
+                    <div class="kLabel">Цель / нед</div>
+                    <div class="kValue" id="profileWeekGoal">3</div>
+                  </div>
+                </div>
+                <div class="progressBarWrap">
+                  <div class="progressBar" id="weekProgressBar" style="width:0%"></div>
+                </div>
+                <div class="hint" id="weekProgressLabel">Прогресс недели</div>
+                <div class="progressBarWrap monthProgressInHero">
+                  <div class="progressBar" id="monthProgressBar" style="width:0%"></div>
+                </div>
+                <div class="hint" id="monthProgressLabel">Прогресс месяца: 0 из 10</div>
+                <div id="profileBodyStats" class="profileBodyStats hint">Укажите рост и вес в редактировании — рассчитаем ИМТ и норму калорий.</div>
+              </div>
+
+              <button id="profileEditOpenBtn" type="button" class="profileEditOpenBtn">Редактировать профиль</button>
+
+              <div id="profileEditPanel" class="card profileEditPanel is-hidden">
+                <h2>Редактирование профиля</h2>
+
+                <div class="profileEditSection">
+                  <h3 class="profileEditSubtitle">Аватар</h3>
+                  <div class="hint avatarHint">Отображается в шапке и рейтинге</div>
+                  <div id="avatarPicker" class="avatarPicker"></div>
+                </div>
+
+                <div class="profileEditSection">
+                  <h3 class="profileEditSubtitle">Тело и питание</h3>
+                  <div class="wellnessFieldsGrid">
+                    <div class="fieldBlock">
+                      <label for="profileWeightKg">Вес (кг)</label>
+                      <input id="profileWeightKg" type="number" min="30" max="300" step="0.1" placeholder="75" />
+                    </div>
+                    <div class="fieldBlock">
+                      <label for="profileHeightCm">Рост (см)</label>
+                      <input id="profileHeightCm" type="number" min="120" max="250" step="1" placeholder="175" />
+                    </div>
+                  </div>
+                  <div class="fieldBlock">
+                    <label for="profileGender">Пол (для расчёта калорий)</label>
+                    <select id="profileGender">
+                      <option value="male">Мужской</option>
+                      <option value="female">Женский</option>
+                    </select>
+                  </div>
+                  <div class="fieldBlock">
+                    <label for="profileActivity">Активность</label>
+                    <select id="profileActivity">
+                      <option value="sedentary">Мало движения</option>
+                      <option value="light">Лёгкая (1–2 трен./нед)</option>
+                      <option value="moderate" selected>Умеренная (3–4 трен./нед)</option>
+                      <option value="active">Высокая (5–6 трен./нед)</option>
+                      <option value="athlete">Очень высокая</option>
+                    </select>
+                  </div>
+                  <div class="fieldBlock">
+                    <label for="profileNutritionGoal">Цель питания</label>
+                    <select id="profileNutritionGoal">
+                      <option value="lose">Снижение веса</option>
+                      <option value="maintain" selected>Поддержание</option>
+                      <option value="gain">Набор массы</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="profileEditSection">
+                  <h3 class="profileEditSubtitle">Цель на неделю</h3>
+                  <label for="weeklyGoalInput">Сколько тренировок планируете?</label>
+                  <input id="weeklyGoalInput" type="range" min="1" max="7" step="1" value="3" />
+                  <div class="hint" id="weeklyGoalLabel">3 тренировки в неделю</div>
+                </div>
+
+                <div class="profileEditSection">
+                  <h3 class="profileEditSubtitle">Цель на месяц</h3>
+                  <label for="monthlyGoalInput">Сколько тренировок в этом месяце?</label>
+                  <input id="monthlyGoalInput" type="range" min="1" max="31" step="1" value="10" />
+                  <div class="hint" id="monthlyGoalLabel">10 тренировок в месяц</div>
+                </div>
+
+                <div class="profileEditSection">
+                  <h3 class="profileEditSubtitle">Контакты</h3>
+                  <div class="fieldBlock">
+                    <label for="profileNicknameInput">Ник</label>
+                    <input id="profileNicknameInput" type="text" placeholder="Отображаемое имя" />
+                  </div>
+                  <div class="fieldBlock">
+                    <label for="profileEmailInput">E-mail</label>
+                    <input id="profileEmailInput" type="email" placeholder="name@mail.ru" />
+                  </div>
+                  <div class="fieldBlock">
+                    <label for="profilePhoneInput">Телефон</label>
+                    <input id="profilePhoneInput" type="tel" placeholder="+7 900 123-45-67" />
+                  </div>
+                </div>
+
+                <div class="profileEditActions">
+                  <button id="profileSaveBtn" type="button">Сохранить</button>
+                  <button id="profileEditCancelBtn" type="button" class="secondary">Отмена</button>
+                </div>
+                <div id="profileSaveHint" class="hint"></div>
+              </div>
+
+              <div class="card profileLogoutCard">
+                <h2>Аккаунт</h2>
+                <p class="hint">Выйдите, чтобы войти под другим логином. Ваши тренировки и XP останутся в базе за этим пользователем.</p>
+                <button id="profileLogoutBtn" class="danger" type="button" style="width:100%;">Выйти из аккаунта</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+    <div id="toastStack" class="toastStack" aria-live="polite"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
